@@ -1,5 +1,7 @@
 mod config;
 mod error;
+mod models;
+mod repositories;
 mod routes;
 mod services;
 mod state;
@@ -11,10 +13,13 @@ use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
 
+use std::sync::Arc;
+
 use config::Config;
+use repositories::{PgUserRepository, UserRepository};
 use routes::routes;
 use routes::v1::users;
-use services::{CreateUser, User};
+use services::{CreateUser, User, UserService};
 use state::AppState;
 
 #[derive(OpenApi)]
@@ -36,7 +41,20 @@ async fn main() {
         .with(tracing_subscriber::fmt::layer())
         .init();
 
-    let state = AppState::new(config.clone());
+    let pool = sqlx::postgres::PgPoolOptions::new()
+        .max_connections(10)
+        .connect(&config.database_url)
+        .await
+        .expect("connect to database");
+
+    sqlx::migrate!("./migrations")
+        .run(&pool)
+        .await
+        .expect("run migrations");
+
+    let user_repository: Arc<dyn UserRepository> = Arc::new(PgUserRepository::new(pool.clone()));
+    let user_service = UserService::new(user_repository);
+    let state = AppState::new(config.clone(), user_service);
 
     let app = axum::Router::new()
         .route("/", get(|| async { "Axum API" }))

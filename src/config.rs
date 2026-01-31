@@ -4,6 +4,7 @@ pub struct Config {
     pub host: String,
     pub port: u16,
     pub log_level: String,
+    pub database_url: String,
 }
 
 impl Config {
@@ -14,7 +15,9 @@ impl Config {
                 .ok()
                 .and_then(|p| p.parse().ok())
                 .unwrap_or(3000),
-            log_level: std::env::var("RUST_LOG").unwrap_or_else(|_| "axum_api=debug,tower_http=debug".into()),
+            log_level: std::env::var("RUST_LOG")
+                .unwrap_or_else(|_| "axum_api=debug,tower_http=debug".into()),
+            database_url: std::env::var("DATABASE_URL").expect("DATABASE_URL must be set"),
         }
     }
 

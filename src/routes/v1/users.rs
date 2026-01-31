@@ -15,9 +15,9 @@ use crate::state::AppState;
     path = "/api/v1/users",
     responses((status = 200, body = Vec<User>, description = "List of users"))
 )]
-pub async fn list(State(state): State<AppState>) -> Json<Vec<User>> {
-    let users = state.user_service.list();
-    Json(users)
+pub async fn list(State(state): State<AppState>) -> Result<Json<Vec<User>>, ApiError> {
+    let users = state.user_service.list().await?;
+    Ok(Json(users))
 }
 
 /// Get a user by ID
@@ -34,7 +34,7 @@ pub async fn get_one(
     State(state): State<AppState>,
     Path(id): Path<Uuid>,
 ) -> Result<Json<User>, ApiError> {
-    let user = state.user_service.get(id)?;
+    let user = state.user_service.get(id).await?;
     Ok(Json(user))
 }
 
@@ -55,7 +55,7 @@ pub async fn create(
     if input.name.is_empty() || input.email.is_empty() {
         return Err(ApiError::BadRequest("name and email required".into()));
     }
-    let user = state.user_service.create(input);
+    let user = state.user_service.create(input).await?;
     Ok(Json(user))
 }
 
@@ -73,7 +73,7 @@ pub async fn delete_one(
     State(state): State<AppState>,
     Path(id): Path<Uuid>,
 ) -> Result<axum::http::StatusCode, ApiError> {
-    state.user_service.delete(id)?;
+    state.user_service.delete(id).await?;
     Ok(axum::http::StatusCode::NO_CONTENT)
 }
 

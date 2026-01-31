@@ -17,3 +17,5 @@ dotenvy = "0.15"
 uuid = { version = "1.11", features = ["v4", "serde"] }
 utoipa = { version = "5", features = ["uuid"] }
 utoipa-swagger-ui = { version = "9", features = ["axum"] }
+sqlx = { version = "0.8", features = ["runtime-tokio", "postgres", "uuid"] }
+async-trait = "0.1"

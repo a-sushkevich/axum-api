@@ -13,10 +13,10 @@ pub struct AppState {
 }
 
 impl AppState {
-    pub fn new(config: Config) -> Self {
+    pub fn new(config: Config, user_service: UserService) -> Self {
         Self {
             config: Arc::new(config),
-            user_service: Arc::new(UserService::default()),
+            user_service: Arc::new(user_service),
         }
     }
 }
