@@ -4,14 +4,14 @@ use uuid::Uuid;
 
 use crate::error::ApiError;
 
-#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize, utoipa::ToSchema)]
 pub struct User {
     pub id: Uuid,
     pub name: String,
     pub email: String,
 }
 
-#[derive(Clone, Debug, serde::Deserialize)]
+#[derive(Clone, Debug, serde::Deserialize, utoipa::ToSchema)]
 pub struct CreateUser {
     pub name: String,
     pub email: String,
@@ -25,12 +25,7 @@ pub struct UserService {
 
 impl UserService {
     pub fn list(&self) -> Vec<User> {
-        self.users
-            .read()
-            .expect("lock")
-            .values()
-            .cloned()
-            .collect()
+        self.users.read().expect("lock").values().cloned().collect()
     }
 
     pub fn get(&self, id: Uuid) -> Result<User, ApiError> {

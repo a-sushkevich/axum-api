@@ -9,12 +9,28 @@ use crate::error::ApiError;
 use crate::services::{CreateUser, User};
 use crate::state::AppState;
 
-async fn list(State(state): State<AppState>) -> Json<Vec<User>> {
+/// List all users
+#[utoipa::path(
+    get,
+    path = "/api/v1/users",
+    responses((status = 200, body = Vec<User>, description = "List of users"))
+)]
+pub async fn list(State(state): State<AppState>) -> Json<Vec<User>> {
     let users = state.user_service.list();
     Json(users)
 }
 
-async fn get_one(
+/// Get a user by ID
+#[utoipa::path(
+    get,
+    path = "/api/v1/users/{id}",
+    params(("id" = Uuid, Path, description = "User ID")),
+    responses(
+        (status = 200, body = User, description = "User found"),
+        (status = 404, description = "User not found")
+    )
+)]
+pub async fn get_one(
     State(state): State<AppState>,
     Path(id): Path<Uuid>,
 ) -> Result<Json<User>, ApiError> {
@@ -22,7 +38,17 @@ async fn get_one(
     Ok(Json(user))
 }
 
-async fn create(
+/// Create a new user
+#[utoipa::path(
+    post,
+    path = "/api/v1/users",
+    request_body = CreateUser,
+    responses(
+        (status = 200, body = User, description = "User created"),
+        (status = 400, description = "Bad request - name and email required")
+    )
+)]
+pub async fn create(
     State(state): State<AppState>,
     Json(input): Json<CreateUser>,
 ) -> Result<Json<User>, ApiError> {
@@ -33,7 +59,17 @@ async fn create(
     Ok(Json(user))
 }
 
-async fn delete_one(
+/// Delete a user by ID
+#[utoipa::path(
+    delete,
+    path = "/api/v1/users/{id}",
+    params(("id" = Uuid, Path, description = "User ID")),
+    responses(
+        (status = 204, description = "User deleted"),
+        (status = 404, description = "User not found")
+    )
+)]
+pub async fn delete_one(
     State(state): State<AppState>,
     Path(id): Path<Uuid>,
 ) -> Result<axum::http::StatusCode, ApiError> {
